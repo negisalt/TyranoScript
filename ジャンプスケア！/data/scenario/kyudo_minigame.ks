@@ -225,7 +225,7 @@
         context.fillStyle = "rgba(0, 0, 0, 0.62)";
         context.fillRect(34, 30, 310, 92);
         var displayShot = phase === "result" ? shots.length : Math.min(shots.length + 1, CONFIG.totalShots);
-        drawText(displayShot + "/" + CONFIG.totalShots + " 射目", 55, 62, 28, "#fff", "left");
+        drawText("ミニゲーム：" + displayShot + "/" + CONFIG.totalShots + " 射目", 55, 62, 28, "#fff", "left");
         drawText("的中 " + shots.filter(function (shot) { return shot.hit; }).length + " 本", 55, 100, 23, "#fff", "left");
 
         if (phase === "ready") {
