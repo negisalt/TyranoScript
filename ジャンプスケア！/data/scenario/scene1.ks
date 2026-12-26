@@ -7,34 +7,37 @@
 [start_keyconfig]
 
 
-[bg storage="room.jpg" time="100"]
+[bg storage="classroom_1.jpg" time="100"]
+[playbgm storage=default.mp3]
+;OpenTracks
 
 ;メニューボタンの表示
-@showmenubutton
+;@showmenubutton
+[button name="role_button" role="quicksave" graphic="button/qsave.png" enterimg="button/qsave2.png" x="40" y="690"]
+[button name="role_button" role="quickload" graphic="button/qload.png" enterimg="button/qload2.png" x="140" y="690"]
+[button name="role_button" role="save" graphic="button/save.png" enterimg="button/save2.png" x="240" y="690"]
+[button name="role_button" role="load" graphic="button/load.png" enterimg="button/load2.png" x="340" y="690"]
+[button name="role_button" role="auto" graphic="button/auto.png" enterimg="button/auto2.png" x="440" y="690"]
+[button name="role_button" role="skip" graphic="button/skip.png" enterimg="button/skip2.png" x="540" y="690"]
+[button name="role_button" role="backlog" graphic="button/log.png" enterimg="button/log2.png" x="640" y="690"]
+[button name="role_button" role="fullscreen" graphic="button/screen.png" enterimg="button/screen2.png" x="740" y="690"]
+[button name="role_button" role="sleepgame" graphic="button/sleep.png" enterimg="button/sleep2.png" storage="config.ks" x="840" y="690"]
+[button name="role_button" role="menu" graphic="button/menu.png" enterimg="button/menu2.png" x="940" y="690"]
+[button name="role_button" role="window" graphic="button/close.png" enterimg="button/close2.png" x="1040" y="690"]
+[button name="role_button" role="title" graphic="button/title.png" enterimg="button/title2.png" x="1140" y="690"]
 
-;メッセージウィンドウの設定
-[position layer="message0" left=160 top=500 width=1000 height=200 page=fore visible=true]
-
-;文字が表示される領域を調整
+;[position layer="message0" left=20 top=480 width=1240 height=260 page=fore visible=true]
+[position layer="message0" left=80 top=480 width=1100 height=200 page=fore visible=true]
 [position layer=message0 page=fore margint="45" marginl="50" marginr="70" marginb="60"]
-;
+
 ;メッセージウィンドウの表示
 @layopt layer=message0 visible=true
 
 ;キャラクターの名前が表示される文字領域
-[ptext name="chara_name_area" layer="message0" color="white" size=28 bold=true x=180 y=510]
+[ptext name="chara_name_area" layer="message0" color="white" size=32 bold=true x=150 y=490]
 
 ;上記で定義した領域がキャラクターの名前表示であることを宣言（これがないと#の部分でエラーになります）
 [chara_config ptext="chara_name_area"]
-
-;このゲームで登場するキャラクターを宣言
-;akane
-[chara_new  name="akane" storage="chara/akane/normal.png" jname="あかね"  ]
-;キャラクターの表情登録
-[chara_face name="akane" face="angry" storage="chara/akane/angry.png"]
-[chara_face name="akane" face="doki" storage="chara/akane/doki.png"]
-[chara_face name="akane" face="happy" storage="chara/akane/happy.png"]
-[chara_face name="akane" face="sad" storage="chara/akane/sad.png"]
 
 ;hiroin_　すてあ
 [chara_new name="sutea" storage="chara/sutea/normal.png" jname="すてあ"]
@@ -68,8 +71,6 @@
 
 ;教室
 [label name="s1-classroom"]
-;[button text="s2-図書館" target="s2-library"]
-;[skipstart]
 
 #
 俺はハルト。ごく普通の男子高校生だ。[p]
@@ -107,17 +108,18 @@
 あ～それがね～。[p]
 
 ;すてあが下から勢いよく登場
+[stopbgm]
 [anim name="sutea" time=200 top=-40]
 #すてあ
 [font size="60"]わっ！！！！[p][resetfont]
 
 #
-おわ！？！？！？！？
+[font size="50"]おわ！？！？！？！？[resetfont]
 
 [quake time=300 vmax=0 hmax=10 count=4]
 
 [p]
-
+[playbgm storage=default.mp3]
 #すてあ
 [chara_mod name="sutea" face="still_1_2"]
 えへへ～[r][p]
@@ -158,12 +160,11 @@
 ;スチル終了
 [mask time="500"]
 [chara_hide name="miyano" wait=false]
+[chara_hide name="sutea" pos_mode=false]
 [layopt layer="1" visible=false]
 [bg time="100" storage="rouka.jpg"]
-[chara_mod name="sutea" face="default"]
-[chara_move name="sutea" left=0 top=100]
 [mask_off time="1000"]
-#すてあ
+[chara_show name="sutea"]
 #sutea:default
 ハルト君はこの後どうする？[r]このまま部室に来る？[p]
 
@@ -176,8 +177,6 @@
 #
 じゃあ図書館に行くか。[p]
 
-;[skipstop]
-
 ;----scene1終了-----
 ;図書館へシーン遷移
 [label name="s2-library"]
@@ -185,7 +184,6 @@
 [bg time="1500" storage="library.jpg"]
 
 #sutea:niko
-;#すてあ
 そういえば何の本を借りてたの？[p]
 
 #
@@ -193,14 +191,13 @@
 付いてきたのはいいけど、図書館だから流石に静かにしろよ。[p]
 
 #sutea:fukigen
-#すてあ
 そんぐらい分かってるよぅ～[l][r]
 5分で戻ってきてー。[p]
 
 #
 すぐ終わらせるから待ってろ。[p]
 
-#すてあ
+#sutea:default
 はーい。[p]
 
 ;#
@@ -221,10 +218,6 @@
 [glink  color="white"  storage="scene1.ks"  size="28"  x="360"  width="500"  y="250"  text="話題の人気小説"  target="*select2"]
 [glink  color="white"  storage="scene1.ks"  size="28"  x="360"  width="500"  y="350"  text="気になる推理小説"  target="*select3"]
 [glink  color="white"  storage="scene1.ks"  size="28"  x="360"  width="500"  y="450"  text="哲学の学術本"  target="*select4"]
-;[link target=*select1]新着のエッセイ[endlink][r]
-;[link target=*select2]話題の人気小説[endlink][r]
-;[link target=*select3]気になる推理小説[endlink][r]
-;[link target=*select4]哲学の学術本[endlink][r]
 [s]
 
 *select1
@@ -444,7 +437,7 @@
 #
 あっ！ちょっと待て！！[p]
 
-[chara_hide name="sutea"]
+[chara_hide name="sutea" pos_mode=false]
 
 [bg time="2000" storage="kyudo.jpg"]
 ;弓道場に移動、弓道着に着替えて登場
@@ -482,6 +475,15 @@
 
 ;----一時暗転----
 [mask time=2000]
+[wait time=300]
+[playse storage=kyudou_hit.mp3]
+[wait time=600]
+[playse storage=kyudou_anhit.mp3]
+[wait time=500]
+[playse storage=kyudou_hit.mp3]
+[wait time=600]
+[playse storage=kyudou_hit.mp3]
+[wait time=200]
 [mask_off time=2000]
 
 #suteak:niko
@@ -506,11 +508,16 @@
 #
 くそ……。[p]
 
+#
+次に進むとミニゲームが起動します。ここでセーブすることをオススメします。[p]
+
 ;シーン転換・ゲームスタート
 [mask time="1000"]
+[stopbgm]
 [mask_off time=100]
 [call storage="kyudo_minigame.ks"]
 ;驚かしはなし……かも　皆中しているときの4発目に何かのイベントを作ろうかな
+[playbgm storage=default.mp3]
 
 [if exp="f.kyudo_result=='success'"]
 ;-----勝ったとき-----
@@ -537,7 +544,7 @@
 #
 ちょっと！？泣かせてはないよ！？[p]
 っていうか全部的中したことを褒めてくれてもいいじゃないの！？[p]
-[chara_hide name="suteak]
+[chara_hide name="suteak" pos_mode=false]
 @jump target=*convini_success
 
 [elsif exp="f.kyudo_result=='draw'"]
@@ -582,7 +589,8 @@
 
 #
 (なんなんだコイツ……)[p]
-[chara_hide name="suteak]
+[chara_hide name="suteak" pos_mode=false]
+
 @jump target=*convini_draw
 [elsif exp="f.kyudo_result=='failed'"]
 ;-----負け-----
@@ -615,7 +623,7 @@
 
 #
 さすがに一人が限界だ……。勘弁してくれ……。[p]
-[chara_hide name="suteak]
+[chara_hide name="suteak" pos_mode=false]
 @jump target=*convini_failed
 [endif]
 ;----コンビニに移動----
@@ -624,7 +632,7 @@
 ;-----勝ち-----
 *convini_success
 [bg time=2000 storage="convini.jpg]
-[chara_show name="sutea"　top=30]
+[chara_show name="sutea"]
 #suteak:fukigen
 も～勝てると思ってたのに～[p]
 くやしいくやしいくやしいくやしい～～～～～[p]
@@ -664,7 +672,7 @@
 ;-----引き分け-----
 *convini_draw
 [bg time=2000 storage="convini.jpg]
-[chara_show name="sutea"　top=30]
+[chara_show name="sutea"]
 #sutea:question
 どのアイスにしようかな〜。[p]
 
@@ -706,7 +714,7 @@
 ;-----負け-----
 *convini_failed
 [bg time=2000 storage="convini.jpg]
-[chara_show name="sutea"　top=30]
+[chara_show name="sutea"]
 #sutea:question
 うーん、どのアイスにしようかなぁ〜。[p]
 
@@ -865,9 +873,11 @@
 ;この後の驚かしポイントは袋破裂による爆音とか？
 
 [mask time="100"]
+[stopbgm]
 [bg time=2000 storage="still/park_ice.jpg"]
 [chara_show name="sutea"]
 [chara_move name="sutea" left=0 top=0 width=1280]
+[playbgm storage=still.mp3]
 #sutea:still_2_1
 [mask_off time="100"]
 やっぱり夏に公園でアイスを食べるのっていいよねー。[p]
@@ -911,6 +921,7 @@
 #
 一緒に弁当を食べる男女ってなかなかいないぞ……。[p]
 
+[stopbgm]
 #すてあ
 あれ？ちょっと待って。[p]
 （かばんの中を探し出す。）[p]
@@ -932,6 +943,8 @@
 #
 えっ！？[l][r]
 ;衝撃による振動
+[quake time=300 vmax=0 hmax=10 count=4]
+[playbgm storage=default.mp3]
 こんな暑い日に学校に置きっぱなしにしたら確実に腐っちゃうじゃん！[p]
 
 #sutea:sad
@@ -948,7 +961,7 @@
 ;----学校に移動----
 [label name="s6-lookfor"]
 
-[bg time=2000 storage="classroom_2.jpg"]
+[bg time=2000 storage="gym_back_2.jpg"]
 [chara_show name="sutea" width=614]
 [chara_mod name="sutea" face="default"]
 
@@ -966,8 +979,9 @@
 分かった。わたしは弓道場を見てくる！[p]
 
 [chara_hide name="sutea"]
-
+[bg time=2000 storage="classroom_2.jpg"]
 ;たぶん教室に移動
+
 #
 あいつのクラスは確かこっちだったはず……。[p]
 席はどこだ……？[p]
@@ -987,6 +1001,7 @@
 ;必要かな……。
 ;すこししたところでみやのちゃんがいきなり登場
 
+[wait time=1357]
 [chara_move name="miyano" left=333 anim=true time=500]
 #みやの
 わ～[p]
@@ -1160,6 +1175,8 @@
 クレジット：背景 -みんちりえ（ https://min-chi.material.jp/ ）様[p]
 
 ここまで読んでくれてありがとうございます。[p]
+@layopt layer=message0 visible=false
+@jump storage="title.ks"
 [p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p][p]
 
 その時、昔言われたことを思い出した。シャウエッセンの一番おいしい食べ方は公式が宣伝している「黄金の３分間ボイル」なのだ、と……。[p]

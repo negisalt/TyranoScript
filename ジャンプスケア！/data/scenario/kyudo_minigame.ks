@@ -17,7 +17,19 @@
         // 画像を使う場合は index.html からの相対パスを指定します。
         backgroundImage: "",
         targetImage: "data/fgimage/something/kyudo_target.png",
-        reticleImage: ""
+        reticleImage: "",
+        // BGM（data/bgm 内のファイル名）。空文字にすると鳴りません。音量は 0〜100。
+        bgmFile: "kyudou.mp3",
+        bgmVolume: 60,
+        // 的中・ハズレ（暴発を含む）の効果音（data/sound 内のファイル名）。空文字にすると鳴りません。
+        hitSoundFile: "kyudou_hit.mp3",
+        missSoundFile: "kyudou_anhit.mp3",
+        shotSoundVolume: 100,
+        // 最終射の直前まで全て的中しているとき、最終射で鳴らすびっくり音（data/sound 内のファイル名）。
+        // 空文字にすると鳴りません。scareDelay は最終射の長押し開始から鳴るまでのミリ秒です。
+        scareSoundFile: "kyudou_jama.mp3",
+        scareVolume: 300,
+        scareDelay: 3000
     };
 
     var width = CONFIG.width;
@@ -40,6 +52,7 @@
     var animationFrame = 0;
     var overlay = document.createElement("div");
     var gameFinished = false;
+    var scarePlayed = false;
 
     canvas.width = width;
     canvas.height = height;
@@ -80,6 +93,55 @@
     loadImage("background", CONFIG.backgroundImage);
     loadImage("target", CONFIG.targetImage);
     loadImage("reticle", CONFIG.reticleImage);
+
+    // stop: "true" を渡すと、シナリオを次のタグへ進めずに音声だけを操作できます。
+    function startBgm() {
+        if (CONFIG.bgmFile) {
+            TYRANO.kag.ftag.startTag("playbgm", {
+                storage: CONFIG.bgmFile,
+                volume: String(CONFIG.bgmVolume),
+                loop: "true",
+                stop: "true"
+            });
+        }
+    }
+
+    function stopBgm() {
+        if (CONFIG.bgmFile) {
+            TYRANO.kag.ftag.startTag("stopbgm", { stop: "true" });
+            // stop: "true" ではセーブ用のBGM情報が消えないため、ここで消します。
+            TYRANO.kag.stat.current_bgm = "";
+            TYRANO.kag.stat.current_bgm_vol = "";
+        }
+    }
+
+    // びっくり音（buf 0）と重なっても途切れないよう、別のスロットで鳴らします。
+    function playShotSound(hit) {
+        var file = hit ? CONFIG.hitSoundFile : CONFIG.missSoundFile;
+        if (file) {
+            TYRANO.kag.ftag.startTag("playse", {
+                storage: file,
+                volume: String(CONFIG.shotSoundVolume),
+                buf: "1",
+                stop: "true"
+            });
+        }
+    }
+
+    function updateScare(now) {
+        if (scarePlayed || !CONFIG.scareSoundFile || shots.length !== CONFIG.totalShots - 1) {
+            return;
+        }
+        if (now - holdStartedAt < CONFIG.scareDelay || !shots.every(function (shot) { return shot.hit; })) {
+            return;
+        }
+        scarePlayed = true;
+        TYRANO.kag.ftag.startTag("playse", {
+            storage: CONFIG.scareSoundFile,
+            volume: String(CONFIG.scareVolume),
+            stop: "true"
+        });
+    }
 
     function drawBackground() {
         var image = images.background;
@@ -313,6 +375,7 @@
         window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("pointercancel", onPointerUp);
         overlay.remove();
+        stopBgm();
         TYRANO.kag.ftag.startTag("return", {});
     }
 
@@ -341,6 +404,7 @@
             hit = Math.sqrt(reticleOffset.x * reticleOffset.x + reticleOffset.y * reticleOffset.y) <= CONFIG.hitBoxRadius;
         }
         shots.push({ x: impactX, y: impactY, hit: hit, wild: wild });
+        playShotSound(hit);
         phase = "result";
         gauge = wild ? 100 : gauge;
         render();
@@ -391,6 +455,7 @@
             gauge = holdRatio * 100;
             aimScale = 1 + holdRatio * 0.18;
             updateSway(now);
+            updateScare(now);
             if (gauge >= 100) {
                 shoot(true);
             }
@@ -402,6 +467,7 @@
     overlay.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
+    startBgm();
     render();
     animationFrame = requestAnimationFrame(update);
 })();
